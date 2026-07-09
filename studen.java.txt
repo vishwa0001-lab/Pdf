@@ -1,0 +1,141 @@
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.ArrayList;
+
+public class StudentGradeTrackerUI extends JFrame {
+
+    private JTextField nameField;
+    private JTextField gradeField;
+    private JTable table;
+    private DefaultTableModel model;
+
+    private ArrayList<String> studentNames = new ArrayList<>();
+    private ArrayList<Double> studentGrades = new ArrayList<>();
+
+    private JLabel averageLabel;
+    private JLabel highestLabel;
+    private JLabel lowestLabel;
+
+    public StudentGradeTrackerUI() {
+        setTitle("Student Grade Tracker");
+        setSize(700, 500);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        // Input Panel
+        JPanel inputPanel = new JPanel(new GridLayout(3, 2, 10, 10));
+
+        inputPanel.add(new JLabel("Student Name:"));
+        nameField = new JTextField();
+        inputPanel.add(nameField);
+
+        inputPanel.add(new JLabel("Grade:"));
+        gradeField = new JTextField();
+        inputPanel.add(gradeField);
+
+        JButton addButton = new JButton("Add Student");
+        JButton calculateButton = new JButton("Calculate Statistics");
+
+        inputPanel.add(addButton);
+        inputPanel.add(calculateButton);
+
+        add(inputPanel, BorderLayout.NORTH);
+
+        // Table
+        model = new DefaultTableModel();
+        model.addColumn("Student Name");
+        model.addColumn("Grade");
+
+        table = new JTable(model);
+        JScrollPane scrollPane = new JScrollPane(table);
+
+        add(scrollPane, BorderLayout.CENTER);
+
+        // Statistics Panel
+        JPanel statsPanel = new JPanel(new GridLayout(3, 1));
+
+        averageLabel = new JLabel("Average Score: ");
+        highestLabel = new JLabel("Highest Score: ");
+        lowestLabel = new JLabel("Lowest Score: ");
+
+        statsPanel.add(averageLabel);
+        statsPanel.add(highestLabel);
+        statsPanel.add(lowestLabel);
+
+        add(statsPanel, BorderLayout.SOUTH);
+
+        // Add Student Button Action
+        addButton.addActionListener(e -> addStudent());
+
+        // Calculate Button Action
+        calculateButton.addActionListener(e -> calculateStatistics());
+    }
+
+    private void addStudent() {
+        String name = nameField.getText().trim();
+        String gradeText = gradeField.getText().trim();
+
+        if (name.isEmpty() || gradeText.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter both name and grade.");
+            return;
+        }
+
+        try {
+            double grade = Double.parseDouble(gradeText);
+
+            studentNames.add(name);
+            studentGrades.add(grade);
+
+            model.addRow(new Object[]{name, grade});
+
+            nameField.setText("");
+            gradeField.setText("");
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a valid numeric grade.");
+        }
+    }
+
+    private void calculateStatistics() {
+        if (studentGrades.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "No student data available.");
+            return;
+        }
+
+        double total = 0;
+        double highest = studentGrades.get(0);
+        double lowest = studentGrades.get(0);
+
+        for (double grade : studentGrades) {
+            total += grade;
+
+            if (grade > highest) {
+                highest = grade;
+            }
+
+            if (grade < lowest) {
+                lowest = grade;
+            }
+        }
+
+        double average = total / studentGrades.size();
+
+        averageLabel.setText(
+                String.format("Average Score: %.2f", average));
+        highestLabel.setText(
+                String.format("Highest Score: %.2f", highest));
+        lowestLabel.setText(
+                String.format("Lowest Score: %.2f", lowest));
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new StudentGradeTrackerUI().setVisible(true);
+        });
+    }
+}
